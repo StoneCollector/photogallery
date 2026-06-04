@@ -1,17 +1,21 @@
 import type { Photo } from '../types';
 import { useEffect, useState } from 'react';
 
-export function useFetchPhotos() {
+export function useFetchPhotos(page = 1, limit = 30) {
     const [photos, setPhotos] = useState<Photo[]>([]);
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
     useEffect(() => {
         async function fetchPhotos() {
             try {
-                setLoading(true); 
+                setLoading(true);
                 setError(null);
-                const response = await fetch('https://picsum.photos/v2/list?limit=30');
-                if(!response.ok) throw new Error('Server error');
+                const baseUrl = import.meta.env.VITE_PHOTOS_URL;
+                const url = new URL(baseUrl, window.location.origin);
+                url.searchParams.set('page', String(page));
+                url.searchParams.set('limit', String(limit));
+                const response = await fetch(url.toString());
+                if (!response.ok) throw new Error('Server error');
                 const data = await response.json();
                 setPhotos(data);
             } catch (err) {
@@ -21,6 +25,6 @@ export function useFetchPhotos() {
             }
         }
         fetchPhotos();
-    }, []);
+    }, [page, limit]);
     return { photos, loading, error };
 }

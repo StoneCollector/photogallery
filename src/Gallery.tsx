@@ -19,10 +19,12 @@ function getInitialFavorites() {
 }
 
 export function Gallery() {
-  const { photos, loading, error } = useFetchPhotos();
+  const [page, setPage] = useState<number>(1);
+  const { photos, loading, error } = useFetchPhotos(page, 30);
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [favorites, dispatch] = useReducer(favReducer, [], getInitialFavorites);
   const [selectedPhoto, setSelectedPhoto] = useState<Photo | null>(null);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   const handleSearchChange = useCallback((e: React.ChangeEvent<HTMLInputElement>) => {
     setSearchTerm(e.target.value);
@@ -50,13 +52,27 @@ export function Gallery() {
     dispatch({ type: 'TOG_FAV', payload: photo });
   }, []);
 
+  const handlePreviousPage = useCallback(() => {
+    setPage((current) => Math.max(current - 1, 1));
+  }, []);
+
+  const handleNextPage = useCallback(() => {
+    setPage((current) => current + 1);
+  }, []);
+
   return (
     <div className="min-h-screen bg-gray-50/50 text-gray-900 antialiased">
       <GalleryHeader
         favoritesCount={favorites.length}
         searchTerm={searchTerm}
         onSearchChange={handleSearchChange}
+        sidebarOpen={sidebarOpen}
+        onToggleSidebar={() => setSidebarOpen((v) => !v)}
+        page={page}
+        onPreviousPage={handlePreviousPage}
+        onNextPage={handleNextPage}
       />
+      {/* Main + optional sidebar (inline section) */}
 
       {selectedPhoto && (
         <div
@@ -125,7 +141,8 @@ export function Gallery() {
         </div>
       )}
 
-      <main className="max-w-7xl mx-auto px-4 py-8 sm:px-8">
+      <div className="max-w-7xl mx-auto px-4 py-8 sm:px-8">
+        <main className={`flex-1 ${sidebarOpen ? 'mr-80' : ''}`}>
         {loading && <Spinner />}
 
         {error && <ErrorMessage message={error} />}
@@ -154,7 +171,54 @@ export function Gallery() {
             )}
           </>
         )}
-      </main>
+        </main>
+
+      </div>
+
+      {/* Fixed favorites panel on the right (individually scrollable, single vertical divider) */}
+      <aside
+        className={`fixed right-0 top-16 h-[calc(100vh-4rem)] w-80 bg-white border-l border-gray-100 p-4 overflow-y-auto shadow-lg z-40 transform transition-transform duration-300 ${
+          sidebarOpen ? 'translate-x-0' : 'translate-x-full'
+        }`}
+        aria-hidden={!sidebarOpen}
+      >
+        <div className="flex items-center justify-between mb-3">
+          <h3 className="text-lg font-semibold text-gray-900">Favorites</h3>
+          <div className="flex items-center gap-2">
+            <p className="text-sm text-gray-500">{favorites.length} saved</p>
+            <button
+              type="button"
+              onClick={() => setSidebarOpen(false)}
+              className="inline-flex items-center justify-center rounded-lg px-3 py-1.5 text-sm font-medium transition-all bg-red-600 text-white focus:outline-none focus:ring-2 focus:ring-red-300 hover:bg-red-700"
+              aria-label="Close favorites sidebar"
+            >
+              <svg className="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
+                <line x1="18" y1="6" x2="6" y2="18" />
+                <line x1="6" y1="6" x2="18" y2="18" />
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        {favorites.length === 0 ? (
+          <p className="text-sm text-gray-500">No favorites yet. Click the heart on a photo to save it.</p>
+        ) : (
+          <div className="grid grid-cols-2 gap-3">
+            {favorites.map((photo) => (
+              <PhotoCard
+                key={photo.id}
+                photo={photo}
+                isFavorite={true}
+                onToggleFavorite={handleToggleFavorite}
+                onOpen={(p) => {
+                  handleOpenPhoto(p);
+                  setSidebarOpen(false);
+                }}
+              />
+            ))}
+          </div>
+        )}
+      </aside>
     </div>
   );
 }

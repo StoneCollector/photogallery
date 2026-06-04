@@ -1,1 +1,17 @@
 @import "tailwindcss";
+
+/* Hide native scrollbars across the app */
+/* Works for WebKit, Firefox, and IE/Edge */
+* {
+	-ms-overflow-style: none; /* IE and Edge */
+	scrollbar-width: none; /* Firefox */
+}
+
+*::-webkit-scrollbar {
+	display: none; /* Chrome, Safari, Opera */
+}
+
+/* Also ensure scrollable elements don't show a visual gap */
+html, body {
+	overscroll-behavior: auto;
+}
