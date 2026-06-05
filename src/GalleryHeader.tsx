@@ -1,3 +1,5 @@
+import { memo } from 'react';
+
 interface GalleryHeaderProps {
   favoritesCount: number;
   searchTerm: string;
@@ -9,7 +11,7 @@ interface GalleryHeaderProps {
   onNextPage: () => void;
 }
 
-export function GalleryHeader({ favoritesCount, searchTerm, onSearchChange, sidebarOpen, onToggleSidebar, page, onPreviousPage, onNextPage }: GalleryHeaderProps) {
+function GalleryHeaderComponent({ favoritesCount, searchTerm, onSearchChange, sidebarOpen, onToggleSidebar, page, onPreviousPage, onNextPage }: GalleryHeaderProps) {
   return (
     <header className="sticky top-0 z-10 bg-white/90 backdrop-blur-md border-b border-[#c8e0ca] px-6 py-3 sm:px-8">
       <div className="max-w-7xl mx-auto flex items-center justify-between gap-3">
@@ -93,3 +95,5 @@ export function GalleryHeader({ favoritesCount, searchTerm, onSearchChange, side
     </header>
   );
 }
+
+export const GalleryHeader = memo(GalleryHeaderComponent);

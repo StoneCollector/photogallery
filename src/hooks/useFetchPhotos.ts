@@ -10,8 +10,8 @@ export function useFetchPhotos(page = 1, limit = 30) {
             try {
                 setLoading(true);
                 setError(null);
-                const baseUrl = import.meta.env.VITE_PHOTOS_URL;
-                const url = new URL(baseUrl, window.location.origin);
+                const photosBaseUrl = import.meta.env.VITE_PHOTOS_BASE_URL;
+                const url = new URL('/v2/list', photosBaseUrl);
                 url.searchParams.set('page', String(page));
                 url.searchParams.set('limit', String(limit));
                 const response = await fetch(url.toString());

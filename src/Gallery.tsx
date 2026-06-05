@@ -7,6 +7,8 @@ import { ErrorMessage } from './components/ErrorMessage';
 import { GalleryHeader } from './GalleryHeader';
 import type { Photo } from './types';
 
+const PHOTOS_BASE_URL = import.meta.env.VITE_PHOTOS_BASE_URL;
+
 function getInitialFavorites() {
   if (typeof window === 'undefined') return [];
 
@@ -42,6 +44,7 @@ export function Gallery() {
   const selectedPhotoFavorite = selectedPhoto ? favoriteIds.has(selectedPhoto.id) : false;
 
   const filteredPhotos = useMemo(() => {
+    console.log('Filtering photos', photos.length, searchTerm);
     if (!searchTerm.trim()) return photos;
     return photos.filter((photo) =>
       photo.author.toLowerCase().includes(searchTerm.toLowerCase())
@@ -133,7 +136,7 @@ export function Gallery() {
             </div>
 
             <img
-              src={`https://picsum.photos/id/${selectedPhoto.id}/1400/1400`}
+              src={`${PHOTOS_BASE_URL}/id/${selectedPhoto.id}/1400/1400`}
               alt={`By ${selectedPhoto.author}`}
               className="max-h-[90vh] w-full object-contain bg-black"
             />

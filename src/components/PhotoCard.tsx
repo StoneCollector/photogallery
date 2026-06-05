@@ -1,4 +1,7 @@
+import { memo } from 'react';
 import type { Photo } from '../types';
+
+const PHOTOS_BASE_URL = import.meta.env.VITE_PHOTOS_BASE_URL;
 
 interface PhotoCardProps {
   photo: Photo;
@@ -7,7 +10,7 @@ interface PhotoCardProps {
   onOpen: (photo: Photo) => void;
 }
 
-export function PhotoCard({ photo, isFavorite, onToggleFavorite, onOpen }: PhotoCardProps) {
+function PhotoCardComponent({ photo, isFavorite, onToggleFavorite, onOpen }: PhotoCardProps) {
   return (
     <div
       className="group relative bg-white rounded-2xl overflow-hidden shadow-sm hover:shadow-lg transition-all duration-300 border border-gray-100"
@@ -26,7 +29,7 @@ export function PhotoCard({ photo, isFavorite, onToggleFavorite, onOpen }: Photo
       {/* Photo + Overlay */}
       <div className="aspect-square bg-gray-100 overflow-hidden relative">
         <img
-          src={`https://picsum.photos/id/${photo.id}/400/400`}
+          src={`${PHOTOS_BASE_URL}/id/${photo.id}/400/400`}
           alt={`By ${photo.author}`}
           loading="lazy"
           className="w-full h-full object-cover group-hover:scale-102 transition-transform duration-500"
@@ -75,3 +78,5 @@ export function PhotoCard({ photo, isFavorite, onToggleFavorite, onOpen }: Photo
     </div>
   );
 }
+
+export const PhotoCard = memo(PhotoCardComponent);
